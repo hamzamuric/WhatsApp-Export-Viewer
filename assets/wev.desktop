@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=WhatsApp Export Viewer
+Comment=WhatsApp chat export viewer
+Exec=wev %f
+Icon=wev
+Terminal=false
+Categories=Utility;
+StartupWMClass=wev

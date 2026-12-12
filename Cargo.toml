@@ -1,0 +1,52 @@
+[package]
+name = "wev"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gpui-kit = "0.10.0"
+chrono = { version = "0.4", default-features = false }
+imagesize = "0.15.0"
+nom = "8.0.0"
+zip = { version = "9.8.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+opus-decoder = "0.1"
+ogg = "0.9"
+cpal = "0.18"
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "ogg", "vorbis", "wav", "pcm", "flac"] }
+dirs = "6"
+
+# The pure-Rust Opus decoder is far too slow unoptimised (voice notes would take
+# minutes to decode in `cargo run`).
+[profile.dev.package.opus-decoder]
+opt-level = 3
+
+# Release build: full speed first. Fat LTO and one codegen unit let the
+# compiler optimize across crates (usually faster and smaller), and `strip`
+# removes debug symbols, which has no effect on speed.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# Dock icon on macOS (set at startup, so it also shows with `cargo run`).
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSImage", "NSResponder"] }
+objc2-foundation = { version = "0.3", features = ["NSData"] }
+
+# Window icon on X11 (Linux).
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# Icon embedded in the Windows executable (see build.rs).
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+# `cargo install cargo-bundle && cargo bundle --release` builds a proper
+# "WhatsApp Export Viewer.app" (macOS) with the icon, or a .deb on Linux.
+[package.metadata.bundle]
+name = "WhatsApp Export Viewer"
+identifier = "app.wev.viewer"
+icon = ["assets/icon-256.png", "assets/icon-512.png", "assets/icon-1024.png"]
+short_description = "WhatsApp chat export viewer"
